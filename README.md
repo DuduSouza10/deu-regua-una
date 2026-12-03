@@ -86,3 +86,7 @@ Acesse `http://localhost:3000`.
 - O projeto não depende de Google Maps nem de API paga para funcionar.
 - Pagamentos reais não foram integrados; os modelos de monetização do escopo aparecem no sistema e o estabelecimento pode selecionar um plano. Destaque é controlado pelo administrador.
 - Para produção com múltiplas réplicas simultâneas, recomenda-se migrar a camada de persistência JSON para PostgreSQL. Em um único serviço Railway, o volume atende ao MVP e ao escopo acadêmico.
+
+## Créditos das imagens
+
+As fotos de barbearias, barbeiros e cortes vêm do [Pexels](https://www.pexels.com) (licença gratuita): Marvin Sacdalan, Stacey Koenitz, Pavel Danilyuk, RDNE Stock project, Marcelo Verfe, Antoni Shkraba, Ryan Klaus e Leonardo Hidalgo. Os endereços ficam em `IMG` no `server.js`; bancos antigos são migrados sozinhos na inicialização.

@@ -509,3 +509,5 @@ tbody tr:last-child td { border-bottom: 0; }
 
 .hero-art { align-self: stretch; }
 
+/* Retratos de barbeiros: enquadra o rosto (parte de cima da foto) */
+.barber-card img, .profile-head > img, .stack img, .opt img { object-position: 50% 20%; }

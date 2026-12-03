@@ -65,6 +65,15 @@ function hourSaoPaulo(value) {
   catch { return new Date(value).getUTCHours(); }
 }
 
+// Fotos reais (Pexels, licença gratuita). Fotógrafos: Marvin Sacdalan, Stacey Koenitz, Pavel Danilyuk, RDNE Stock project,
+// Marcelo Verfe, Antoni Shkraba, Ryan Klaus, Leonardo Hidalgo.
+const px = (photoId, w) => `https://images.pexels.com/photos/${photoId}/pexels-photo-${photoId}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+const IMG = {
+  'shop-1': px(13138476, 1200), 'shop-2': px(8218487, 1200), 'shop-3': px(7518728, 1200), 'shop-default': px(13138476, 1200),
+  'barber-1': px(7697489, 500), 'barber-2': px(18483774, 500), 'barber-3': px(18483776, 500), 'barber-4': px(18483778, 500), 'barber-default': px(7697224, 500),
+  'work-1': px(4625632, 900), 'work-2': px(12304508, 900), 'work-3': px(7697280, 900), 'work-4': px(7781848, 900)
+};
+
 class JsonStore {
   constructor(file) { this.file = file; this.data = null; this.queue = Promise.resolve(); }
   async init() {
@@ -78,6 +87,17 @@ class JsonStore {
       await this.persist();
     }
     this.ensureShape();
+    if (this.migrateImages()) await this.persist();
+  }
+  // Bancos criados antes das fotos reais apontam para as ilustrações antigas em /assets: troca pelas fotos.
+  migrateImages() {
+    const swap = v => { const m = /^\/assets\/((?:shop|barber|work)-[a-z0-9]+)\.svg$/.exec(v || ''); return m && IMG[m[1]] ? IMG[m[1]] : v; };
+    let changed = false;
+    const upd = (o, k) => { const v = swap(o[k]); if (v !== o[k]) { o[k] = v; changed = true; } };
+    this.data.shops.forEach(x => upd(x, 'photo'));
+    this.data.barbers.forEach(x => upd(x, 'photo'));
+    this.data.portfolio.forEach(x => upd(x, 'imageUrl'));
+    return changed;
   }
   ensureShape() {
     const keys = ['users','shops','barbers','services','portfolio','appointments','reviews'];
@@ -114,16 +134,16 @@ async function createSeed() {
     { id: owner2Id, name:'Rafael Costa', email:'rafael@deuregua.app', passwordHash:hash, role:'owner', phone:'(31) 97777-3000', active:true, createdAt:nowIso(), profile:{ favoriteShopIds:[],favoriteBarberIds:[],preferredCuts:[],preferredAmbience:[] } }
   ];
   const shops = [
-    { id:shop1Id, ownerId, name:'Régua 13 Barber', slug:'regua-13', description:'Barbearia moderna com foco em degradê, freestyle e acabamento premium.', address:'Rua dos Timbiras, 1450', city:'Belo Horizonte', state:'MG', zip:'30140-061', lat:-19.9270, lng:-43.9385, phone:'(31) 3333-1313', ambienceStyles:['Moderno','Street','Descontraído'], photo:'/assets/shop-1.svg', featured:true, plan:'professional', active:true, createdAt:nowIso(), updatedAt:nowIso() },
-    { id:shop2Id, ownerId:owner2Id, name:'Clássico BH', slug:'classico-bh', description:'Experiência clássica, navalha, barba e cortes sociais em ambiente tranquilo.', address:'Av. Brasil, 760', city:'Belo Horizonte', state:'MG', zip:'30140-001', lat:-19.9293, lng:-43.9248, phone:'(31) 3333-2020', ambienceStyles:['Clássico','Tranquilo','Premium'], photo:'/assets/shop-2.svg', featured:false, plan:'basic', active:true, createdAt:nowIso(), updatedAt:nowIso() },
-    { id:shop3Id, ownerId:null, name:'Barber Lab Savassi', slug:'barber-lab', description:'Cortes atuais, atendimento rápido e equipe especializada em tendências.', address:'Rua Pernambuco, 980', city:'Belo Horizonte', state:'MG', zip:'30130-151', lat:-19.9346, lng:-43.9321, phone:'(31) 3333-3030', ambienceStyles:['Moderno','Premium'], photo:'/assets/shop-3.svg', featured:true, plan:'freemium', active:true, createdAt:nowIso(), updatedAt:nowIso() }
+    { id:shop1Id, ownerId, name:'Régua 13 Barber', slug:'regua-13', description:'Barbearia moderna com foco em degradê, freestyle e acabamento premium.', address:'Rua dos Timbiras, 1450', city:'Belo Horizonte', state:'MG', zip:'30140-061', lat:-19.9270, lng:-43.9385, phone:'(31) 3333-1313', ambienceStyles:['Moderno','Street','Descontraído'], photo:IMG['shop-1'], featured:true, plan:'professional', active:true, createdAt:nowIso(), updatedAt:nowIso() },
+    { id:shop2Id, ownerId:owner2Id, name:'Clássico BH', slug:'classico-bh', description:'Experiência clássica, navalha, barba e cortes sociais em ambiente tranquilo.', address:'Av. Brasil, 760', city:'Belo Horizonte', state:'MG', zip:'30140-001', lat:-19.9293, lng:-43.9248, phone:'(31) 3333-2020', ambienceStyles:['Clássico','Tranquilo','Premium'], photo:IMG['shop-2'], featured:false, plan:'basic', active:true, createdAt:nowIso(), updatedAt:nowIso() },
+    { id:shop3Id, ownerId:null, name:'Barber Lab Savassi', slug:'barber-lab', description:'Cortes atuais, atendimento rápido e equipe especializada em tendências.', address:'Rua Pernambuco, 980', city:'Belo Horizonte', state:'MG', zip:'30130-151', lat:-19.9346, lng:-43.9321, phone:'(31) 3333-3030', ambienceStyles:['Moderno','Premium'], photo:IMG['shop-3'], featured:true, plan:'freemium', active:true, createdAt:nowIso(), updatedAt:nowIso() }
   ];
   const defaultSchedule = { days:[1,2,3,4,5,6], start:'09:00', end:'19:00' };
   const barbers = [
-    { id:b1, shopId:shop1Id, name:'João Martins', bio:'Especialista em degradê e freestyle, com foco em acabamento e desenho.', specialties:['Degradê','Freestyle','Americano'], photo:'/assets/barber-1.svg', schedule:defaultSchedule, active:true, createdAt:nowIso() },
-    { id:b2, shopId:shop1Id, name:'Lucas Reis', bio:'Cortes sociais, barba e visagismo masculino.', specialties:['Social','Barba','Visagismo'], photo:'/assets/barber-2.svg', schedule:{ days:[2,3,4,5,6], start:'10:00', end:'20:00' }, active:true, createdAt:nowIso() },
-    { id:b3, shopId:shop2Id, name:'André Lima', bio:'Barbearia tradicional com navalha e toalha quente.', specialties:['Social','Barba','Clássico'], photo:'/assets/barber-3.svg', schedule:{ days:[1,2,3,4,5,6], start:'08:30', end:'18:00' }, active:true, createdAt:nowIso() },
-    { id:b4, shopId:shop3Id, name:'Caio Nunes', bio:'Tendências, degradê e corte infantil.', specialties:['Degradê','Infantil','Americano'], photo:'/assets/barber-4.svg', schedule:defaultSchedule, active:true, createdAt:nowIso() }
+    { id:b1, shopId:shop1Id, name:'João Martins', bio:'Especialista em degradê e freestyle, com foco em acabamento e desenho.', specialties:['Degradê','Freestyle','Americano'], photo:IMG['barber-1'], schedule:defaultSchedule, active:true, createdAt:nowIso() },
+    { id:b2, shopId:shop1Id, name:'Lucas Reis', bio:'Cortes sociais, barba e visagismo masculino.', specialties:['Social','Barba','Visagismo'], photo:IMG['barber-2'], schedule:{ days:[2,3,4,5,6], start:'10:00', end:'20:00' }, active:true, createdAt:nowIso() },
+    { id:b3, shopId:shop2Id, name:'André Lima', bio:'Barbearia tradicional com navalha e toalha quente.', specialties:['Social','Barba','Clássico'], photo:IMG['barber-3'], schedule:{ days:[1,2,3,4,5,6], start:'08:30', end:'18:00' }, active:true, createdAt:nowIso() },
+    { id:b4, shopId:shop3Id, name:'Caio Nunes', bio:'Tendências, degradê e corte infantil.', specialties:['Degradê','Infantil','Americano'], photo:IMG['barber-4'], schedule:defaultSchedule, active:true, createdAt:nowIso() }
   ];
   const services = [
     { id:s1, shopId:shop1Id, name:'Corte Degradê', description:'Degradê completo com acabamento.', price:45, duration:45, styles:['Degradê','Americano'], active:true },
@@ -134,10 +154,10 @@ async function createSeed() {
     { id:s6, shopId:shop3Id, name:'Infantil', description:'Atendimento infantil.', price:35, duration:35, styles:['Infantil'], active:true }
   ];
   const portfolio = [
-    { id:id(), shopId:shop1Id, barberId:b1, title:'Degradê baixo', imageUrl:'/assets/work-1.svg', styles:['Degradê'], createdAt:nowIso() },
-    { id:id(), shopId:shop1Id, barberId:b1, title:'Freestyle clean', imageUrl:'/assets/work-2.svg', styles:['Freestyle'], createdAt:nowIso() },
-    { id:id(), shopId:shop2Id, barberId:b3, title:'Social clássico', imageUrl:'/assets/work-3.svg', styles:['Social'], createdAt:nowIso() },
-    { id:id(), shopId:shop3Id, barberId:b4, title:'Americano', imageUrl:'/assets/work-4.svg', styles:['Americano'], createdAt:nowIso() }
+    { id:id(), shopId:shop1Id, barberId:b1, title:'Degradê baixo', imageUrl:IMG['work-1'], styles:['Degradê'], createdAt:nowIso() },
+    { id:id(), shopId:shop1Id, barberId:b1, title:'Freestyle clean', imageUrl:IMG['work-2'], styles:['Freestyle'], createdAt:nowIso() },
+    { id:id(), shopId:shop2Id, barberId:b3, title:'Social clássico', imageUrl:IMG['work-3'], styles:['Social'], createdAt:nowIso() },
+    { id:id(), shopId:shop3Id, barberId:b4, title:'Americano', imageUrl:IMG['work-4'], styles:['Americano'], createdAt:nowIso() }
   ];
   const apptPast1 = id(), apptPast2 = id();
   const past1 = new Date(); past1.setDate(past1.getDate()-10); past1.setHours(14,0,0,0);
@@ -428,7 +448,7 @@ app.post('/api/owner/shop', requireAuth('owner'), async (req,res) => {
   if (shopForOwner(req.user.id)) return res.status(409).json({ error:'Este usuário já possui uma barbearia.' });
   const name=clean(req.body.name,120), lat=num(req.body.lat,null), lng=num(req.body.lng,null);
   if (!name || lat===null || lng===null) return res.status(400).json({ error:'Informe nome, latitude e longitude do estabelecimento.' });
-  const shop={id:id(),ownerId:req.user.id,name,slug:normalize(name).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),description:clean(req.body.description,1000),address:clean(req.body.address,180),city:clean(req.body.city,80),state:clean(req.body.state,2).toUpperCase(),zip:clean(req.body.zip,12),lat,lng,phone:clean(req.body.phone,30),ambienceStyles:parseArray(req.body.ambienceStyles),photo:'/assets/shop-default.svg',featured:false,plan:'freemium',active:true,createdAt:nowIso(),updatedAt:nowIso()};
+  const shop={id:id(),ownerId:req.user.id,name,slug:normalize(name).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),description:clean(req.body.description,1000),address:clean(req.body.address,180),city:clean(req.body.city,80),state:clean(req.body.state,2).toUpperCase(),zip:clean(req.body.zip,12),lat,lng,phone:clean(req.body.phone,30),ambienceStyles:parseArray(req.body.ambienceStyles),photo:IMG['shop-default'],featured:false,plan:'freemium',active:true,createdAt:nowIso(),updatedAt:nowIso()};
   await store.tx(db=>db.shops.push(shop));
   res.status(201).json({shop});
 });
@@ -454,7 +474,7 @@ app.post('/api/owner/shop-photo', requireAuth('owner'), upload.single('image'), 
 app.post('/api/owner/barbers', requireAuth('owner'), async (req,res) => {
   const shop=shopForOwner(req.user.id); if(!shop) return res.status(404).json({error:'Cadastre sua barbearia primeiro.'});
   const name=clean(req.body.name,120); if(!name) return res.status(400).json({error:'Informe o nome do barbeiro.'});
-  const barber={id:id(),shopId:shop.id,name,bio:clean(req.body.bio,800),specialties:parseArray(req.body.specialties),photo:clean(req.body.photo,500)||'/assets/barber-default.svg',schedule:{days:(req.body.days||[1,2,3,4,5,6]).map?.(Number)||[1,2,3,4,5,6],start:clean(req.body.start||'09:00',5),end:clean(req.body.end||'19:00',5)},active:true,createdAt:nowIso()};
+  const barber={id:id(),shopId:shop.id,name,bio:clean(req.body.bio,800),specialties:parseArray(req.body.specialties),photo:clean(req.body.photo,500)||IMG['barber-default'],schedule:{days:(req.body.days||[1,2,3,4,5,6]).map?.(Number)||[1,2,3,4,5,6],start:clean(req.body.start||'09:00',5),end:clean(req.body.end||'19:00',5)},active:true,createdAt:nowIso()};
   await store.tx(db=>db.barbers.push(barber)); res.status(201).json({barber});
 });
 app.put('/api/owner/barbers/:id', requireAuth('owner'), async (req,res) => {
