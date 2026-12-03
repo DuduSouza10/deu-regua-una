@@ -571,7 +571,10 @@ app.delete('/api/admin/reviews/:id', requireAuth('admin'), async (req,res)=>{
   await store.tx(db=>{db.reviews=db.reviews.filter(r=>r.id!==review.id);});res.json({ok:true});
 });
 
-app.use(express.static(path.join(__dirname,'public'), { maxAge: IS_PROD ? '1h' : 0 }));
+app.use(express.static(path.join(__dirname,'public'), {
+  maxAge: 0, // HTML, JS e CSS sempre revalidados (ETag), para o deploy novo aparecer na hora
+  setHeaders: (res, filePath) => { if (filePath.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=86400'); }
+}));
 app.get('*', (_req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
 
 app.use((err,req,res,_next)=>{
