@@ -289,6 +289,7 @@ async function drawResults() {
 async function renderDiscover() {
   const c = state.meta.counts || {};
   appEl.innerHTML = `<section class="page">
+    <h2 class="oi-dudu">oiiiii dudu</h2>
     <div class="sign"><div class="hero">
       <div class="hero-copy">
         <span class="eyebrow">Barbearias e barbeiros · Belo Horizonte</span>
