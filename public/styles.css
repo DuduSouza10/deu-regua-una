@@ -512,4 +512,3 @@ tbody tr:last-child td { border-bottom: 0; }
 /* Retratos de barbeiros: enquadra o rosto (parte de cima da foto) */
 .barber-card img, .profile-head > img, .stack img, .opt img { object-position: 50% 20%; }
 
-.oi-dudu{font-family:'Big Shoulders Display',sans-serif;font-weight:900;font-size:clamp(4rem,18vw,14rem);line-height:.9;text-align:center;text-transform:uppercase;margin:.2em 0 .3em;letter-spacing:-.01em}
