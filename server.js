@@ -571,11 +571,23 @@ app.delete('/api/admin/reviews/:id', requireAuth('admin'), async (req,res)=>{
   await store.tx(db=>{db.reviews=db.reviews.filter(r=>r.id!==review.id);});res.json({ok:true});
 });
 
+// A página inicial leva ?v=<versão> nos links de CSS/JS: a cada deploy a URL muda e o navegador baixa os arquivos novos.
+const INDEX_FILE = path.join(__dirname,'public','index.html');
+const ASSET_VERSION = String(process.env.RAILWAY_GIT_COMMIT_SHA || Date.now()).slice(0,12);
+async function sendIndex(_req,res){
+  try {
+    const html = (await fsp.readFile(INDEX_FILE,'utf8'))
+      .replace('href="/styles.css"',`href="/styles.css?v=${ASSET_VERSION}"`)
+      .replace('src="/app.js"',`src="/app.js?v=${ASSET_VERSION}"`);
+    res.set('Cache-Control','no-store').type('html').send(html);
+  } catch (_) { res.sendFile(INDEX_FILE); }
+}
+app.get(['/','/index.html'], sendIndex);
 app.use(express.static(path.join(__dirname,'public'), {
-  maxAge: 0, // HTML, JS e CSS sempre revalidados (ETag), para o deploy novo aparecer na hora
+  maxAge: 0, // JS e CSS sempre revalidados (ETag)
   setHeaders: (res, filePath) => { if (filePath.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=86400'); }
 }));
-app.get('*', (_req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
+app.get('*', sendIndex);
 
 app.use((err,req,res,_next)=>{
   console.error(err);
