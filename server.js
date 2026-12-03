@@ -66,12 +66,12 @@ function hourSaoPaulo(value) {
 }
 
 // Fotos reais (Pexels, licença gratuita). Fotógrafos: Marvin Sacdalan, Stacey Koenitz, Pavel Danilyuk, RDNE Stock project,
-// Marcelo Verfe, Antoni Shkraba, Ryan Klaus, Leonardo Hidalgo.
+// Marcelo Verfe, Antoni Shkraba, Ryan Klaus, Leonardo Hidalgo, Ali Aliev, DΛVΞ GΛRCIΛ e outros.
 const px = (photoId, w) => `https://images.pexels.com/photos/${photoId}/pexels-photo-${photoId}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
 const IMG = {
   'shop-1': px(13138476, 1200), 'shop-2': px(8218487, 1200), 'shop-3': px(7518728, 1200), 'shop-default': px(13138476, 1200),
   'barber-1': px(7697489, 500), 'barber-2': px(18483774, 500), 'barber-3': px(18483776, 500), 'barber-4': px(18483778, 500), 'barber-default': px(7697224, 500),
-  'work-1': px(4625632, 900), 'work-2': px(12304508, 900), 'work-3': px(7697280, 900), 'work-4': px(7781848, 900)
+  'work-1': px(12074386, 900), 'work-2': px(37339534, 900), 'work-3': px(39559325, 900), 'work-4': px(7781848, 900)
 };
 
 class JsonStore {
@@ -91,7 +91,14 @@ class JsonStore {
   }
   // Bancos criados antes das fotos reais apontam para as ilustrações antigas em /assets: troca pelas fotos.
   migrateImages() {
-    const swap = v => { const m = /^\/assets\/((?:shop|barber|work)-[a-z0-9]+)\.svg$/.exec(v || ''); return m && IMG[m[1]] ? IMG[m[1]] : v; };
+    // Fotos de portfólio antigas (barbeiro cortando) -> fotos do corte pronto.
+    const OLD_WORK = { 4625632: 'work-1', 12304508: 'work-2', 7697280: 'work-3' };
+    const swap = v => {
+      const m = /^\/assets\/((?:shop|barber|work)-[a-z0-9]+)\.svg$/.exec(v || '');
+      if (m && IMG[m[1]]) return IMG[m[1]];
+      const p = /^https:\/\/images\.pexels\.com\/photos\/(\d+)\//.exec(v || '');
+      return p && OLD_WORK[p[1]] ? IMG[OLD_WORK[p[1]]] : v;
+    };
     let changed = false;
     const upd = (o, k) => { const v = swap(o[k]); if (v !== o[k]) { o[k] = v; changed = true; } };
     this.data.shops.forEach(x => upd(x, 'photo'));

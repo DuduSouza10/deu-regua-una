@@ -89,4 +89,4 @@ Acesse `http://localhost:3000`.
 
 ## Créditos das imagens
 
-As fotos de barbearias, barbeiros e cortes vêm do [Pexels](https://www.pexels.com) (licença gratuita): Marvin Sacdalan, Stacey Koenitz, Pavel Danilyuk, RDNE Stock project, Marcelo Verfe, Antoni Shkraba, Ryan Klaus e Leonardo Hidalgo. Os endereços ficam em `IMG` no `server.js`; bancos antigos são migrados sozinhos na inicialização.
+As fotos de barbearias, barbeiros e cortes vêm do [Pexels](https://www.pexels.com) (licença gratuita): Marvin Sacdalan, Stacey Koenitz, Pavel Danilyuk, RDNE Stock project, Marcelo Verfe, Antoni Shkraba, Ryan Klaus, Leonardo Hidalgo, Ali Aliev, DΛVΞ GΛRCIΛ e outros. Os endereços ficam em `IMG` no `server.js`; bancos antigos são migrados sozinhos na inicialização.
