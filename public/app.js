@@ -89,7 +89,7 @@ const state = {
   me: null, meta: { cuts: [], ambiences: [], plans: [], counts: {} },
   compare: new Set((() => { try { return JSON.parse(lsGet('deu_regua_compare') || '[]'); } catch (_) { return []; } })()),
   filters: { q: '', distance: '', price: '', service: '', rating: '', ambience: '', sort: 'match', lat: '', lng: '' },
-  loc: null, ownerTab: 'overview', adminTab: 'shops'
+  loc: null, sortAuto: true, ownerTab: 'overview', adminTab: 'shops'
 };
 let route = { name: 'discover', id: null };
 let bk = null;
@@ -225,27 +225,77 @@ async function renderRoute() {
 
 /* ---------- localização ---------- */
 const PLACES = [['Centro', -19.9208, -43.9378], ['Savassi', -19.9372, -43.9344], ['Funcionários', -19.9310, -43.9370], ['Lourdes', -19.9340, -43.9440], ['Santa Efigênia', -19.9260, -43.9220], ['Pampulha', -19.8519, -43.9690], ['Buritis', -19.9760, -43.9590], ['Sion', -19.9560, -43.9300]];
-async function setLocation(lat, lng, name) {
-  state.loc = lat == null ? null : { lat, lng, name };
+const GPS_DENIED = 'deu_regua_gps_denied', LOC_OFF = 'deu_regua_loc_off';
+const locSource = (name, source) => source || (name === 'Localização atual' ? 'gps' : /^Aproximada/.test(name || '') ? 'ip' : 'manual');
+async function setLocation(lat, lng, name, source = 'manual') {
+  state.loc = lat == null ? null : { lat, lng, name, source };
   state.filters.lat = lat ?? ''; state.filters.lng = lng ?? '';
+  if (state.sortAuto) state.filters.sort = lat == null ? 'match' : 'distance';
   lsSet('deu_regua_loc', JSON.stringify(state.loc));
-  if (state.me?.role === 'customer') { try { state.me = (await api('/api/profile', { method: 'PUT', body: { lat, lng, locationName: name || '' } })).user; } catch (_) {} }
+  lsSet(LOC_OFF, lat == null ? '1' : '');
+  if (state.me?.role === 'customer') {
+    const pr = state.me.profile || {};
+    const same = lat != null && Math.abs((pr.lat ?? 999) - lat) < 0.0005 && Math.abs((pr.lng ?? 999) - lng) < 0.0005 && (pr.locationName || '') === (name || '');
+    if (!same) { try { state.me = (await api('/api/profile', { method: 'PUT', body: { lat, lng, locationName: name || '' } })).user; } catch (_) {} }
+  }
+}
+// Atualiza o botão da página inicial e refaz filtros/resultados com a localização atual.
+function refreshLocUI() {
+  const hero = document.querySelector('.hero-loc span'); if (hero) hero.textContent = state.loc?.name || 'Definir minha localização';
+  if (route.name === 'discover' && $('filters') && $('resultsGrid')) { drawFilters(); drawResults().catch(console.error); }
 }
 function locationModal() {
-  openModal(modalShell('Onde você está?', `<p class="muted" style="margin-bottom:16px">A distância até cada barbearia é calculada a partir deste ponto. Sua localização é usada só para calcular distâncias.</p>
+  openModal(modalShell('Onde você está?', `<p class="muted" style="margin-bottom:16px">A distância até cada barbearia é calculada a partir deste ponto. Se o GPS não estiver disponível, usamos uma posição aproximada pelo seu IP. A localização serve só para calcular distâncias.</p>
     <div class="loc-grid">${PLACES.map(([n, la, ln]) => `<button class="opt ${state.loc?.name === 'Belo Horizonte · ' + n ? 'on' : ''}" data-action="set-place" data-name="${esc(n)}" data-lat="${la}" data-lng="${ln}"><span>${ic('pin')}</span><strong>${esc(n)}</strong></button>`).join('')}</div>
     <div class="form-actions" style="justify-content:space-between"><button class="btn light" data-action="gps">${ic('locate')} Usar GPS do aparelho</button>${state.loc ? '<button class="btn ghost" data-action="clear-loc">Remover localização</button>' : ''}</div>`));
 }
-function gps(fromProfile) {
-  if (!navigator.geolocation) { toast('Este navegador não oferece geolocalização.', 'error'); return; }
-  toast('Pedindo sua localização…');
-  navigator.geolocation.getCurrentPosition(async pos => {
-    const la = Number(pos.coords.latitude.toFixed(6)), ln = Number(pos.coords.longitude.toFixed(6));
-    await setLocation(la, ln, 'Localização atual');
-    const pf = $('profileForm'); if (pf) { pf.elements.lat.value = la; pf.elements.lng.value = ln; if (!pf.elements.locationName.value) pf.elements.locationName.value = 'Localização atual'; }
-    const sf = $('shopCreateForm'); if (sf) { sf.elements.lat.value = la; sf.elements.lng.value = ln; }
-    closeModal(); toast('Localização atualizada.'); if (route.name === 'discover') renderDiscover();
-  }, err => toast(err.code === 1 ? 'Permissão negada. Escolha um bairro na lista.' : 'Não foi possível obter o GPS. Escolha um bairro na lista.', 'error'), { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+const getPosition = opts => new Promise((ok, fail) => navigator.geolocation.getCurrentPosition(ok, fail, opts));
+// Plano B quando o aparelho não consegue o GPS: posição aproximada (cidade) pelo IP.
+async function ipPosition() {
+  const tryFetch = async (url, pick) => { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000); try { const r = await fetch(url, { signal: ctl.signal, credentials: 'omit' }); return pick(await r.json()); } catch (_) { return null; } finally { clearTimeout(t); } };
+  const ok = (la, ln, city) => { la = Number(la); ln = Number(ln); return Number.isFinite(la) && Number.isFinite(ln) && (la || ln) ? { lat: la, lng: ln, city: city || '' } : null; };
+  return await tryFetch('https://ipwho.is/', d => d && d.success !== false ? ok(d.latitude, d.longitude, d.city) : null)
+    || await tryFetch('https://get.geojs.io/v1/ip/geo.json', d => d ? ok(d.latitude, d.longitude, d.city) : null);
+}
+let locating = null;
+function detectLocation({ auto = false } = {}) {
+  if (locating) return locating;
+  if (!navigator.geolocation) { if (!auto) toast('Este navegador não oferece geolocalização.', 'error'); return Promise.resolve(false); }
+  if (!auto) toast('Pedindo sua localização…');
+  const hero = document.querySelector('.hero-loc span'); if (hero) hero.textContent = 'Detectando sua localização…';
+  const job = (async () => {
+    let err = null;
+    for (const o of [{ enableHighAccuracy: false, timeout: 9000, maximumAge: 600000 }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }]) {
+      try {
+        const pos = await getPosition(o);
+        lsSet(GPS_DENIED, '');
+        await setLocation(Number(pos.coords.latitude.toFixed(5)), Number(pos.coords.longitude.toFixed(5)), 'Localização atual', 'gps');
+        return true;
+      } catch (e) { err = e; if (e && e.code === 1) break; }
+    }
+    if (err && err.code === 1) { lsSet(GPS_DENIED, '1'); if (!auto) toast('Permissão negada. Libere a localização no cadeado do navegador ou escolha um bairro na lista.', 'error'); return false; }
+    const ip = await ipPosition();
+    if (ip) { await setLocation(Number(ip.lat.toFixed(4)), Number(ip.lng.toFixed(4)), ip.city ? `Aproximada · ${ip.city}` : 'Aproximada', 'ip'); if (!auto) toast('GPS indisponível: usei sua localização aproximada pela internet.'); return true; }
+    if (!auto) toast('Não consegui descobrir onde você está. Ligue a localização do aparelho ou escolha um bairro na lista.', 'error');
+    return false;
+  })();
+  locating = job; job.then(() => { locating = null; }, () => { locating = null; });
+  return job;
+}
+async function gps() {
+  const ok = await detectLocation({ auto: false });
+  if (!ok) { refreshLocUI(); return; }
+  const { lat: la, lng: ln, name } = state.loc;
+  const pf = $('profileForm'); if (pf) { pf.elements.lat.value = la; pf.elements.lng.value = ln; if (!pf.elements.locationName.value) pf.elements.locationName.value = name; }
+  const sf = $('shopCreateForm'); if (sf) { sf.elements.lat.value = la; sf.elements.lng.value = ln; }
+  closeModal(); if (state.loc.source === 'gps') toast('Localização atualizada.'); refreshLocUI();
+}
+// Ao abrir o site: pede a localização sozinho (a menos que a pessoa tenha escolhido um bairro, removido a localização ou negado a permissão).
+async function autoLocate() {
+  if (!navigator.geolocation || lsGet(LOC_OFF) === '1' || (state.loc && state.loc.source === 'manual')) return;
+  let perm = null; try { perm = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (_) {}
+  if (perm === 'denied' || (perm === null && lsGet(GPS_DENIED) === '1')) { refreshLocUI(); return; }
+  await detectLocation({ auto: true }); refreshLocUI();
 }
 
 /* ---------- cartões ---------- */
@@ -269,7 +319,7 @@ function shopCard(s) {
 }
 
 /* ---------- descobrir ---------- */
-const hasFilters = () => ['q', 'distance', 'price', 'service', 'rating', 'ambience'].some(k => state.filters[k] !== '') || state.filters.sort !== 'match';
+const hasFilters = () => ['q', 'distance', 'price', 'service', 'rating', 'ambience'].some(k => state.filters[k] !== '') || state.filters.sort !== (state.loc ? 'distance' : 'match');
 let searchToken = 0;
 function drawFilters() {
   const f = state.filters, sel = (name, cur, opts, any) => `<div class="field"><label for="f-${name}">${any[0]}</label><select id="f-${name}" data-filter="${name}"><option value="">${any[1]}</option>${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`;
@@ -282,9 +332,22 @@ async function drawResults() {
   const tok = ++searchToken, p = new URLSearchParams();
   Object.entries(state.filters).forEach(([k, v]) => { if (v !== '' && v != null) p.set(k, v); });
   const data = await api(`/api/search?${p}`); if (tok !== searchToken) return;
-  const n = data.results.length;
-  $('resultsHead').innerHTML = `<strong>${n} ${n === 1 ? 'barbearia' : 'barbearias'}</strong><span>${data.location.lat != null ? `Distâncias a partir de ${esc(state.loc?.name || 'sua localização')}` : 'Defina sua localização para ver distâncias'}</span>${hasFilters() ? '<button class="btn sm ghost" data-action="clear-filters" style="color:var(--ink)">Limpar filtros</button>' : ''}`;
-  $('resultsGrid').innerHTML = n ? `<div class="results-grid">${data.results.map(shopCard).join('')}</div>` : empty('search', 'Nada com essa combinação', 'Amplie a distância, suba o preço máximo ou tire algum filtro.', '<button class="btn dark" data-action="clear-filters">Limpar filtros</button>');
+  const n = data.results.length, hasLoc = data.location.lat != null;
+  const dists = data.results.map(r => r.distanceKm).filter(v => v != null), nearest = dists.length ? Math.min(...dists) : null;
+  const far = hasLoc && nearest != null && nearest > 60;
+  let emptyHtml = '';
+  if (!n) {
+    let hint = '';
+    if (hasLoc && state.filters.distance !== '') {
+      try { const q2 = new URLSearchParams(p); q2.delete('distance'); const all = await api(`/api/search?${q2}`); if (tok !== searchToken) return; const d = all.results.map(r => r.distanceKm).filter(v => v != null); if (d.length) hint = `A barbearia mais perto de você fica a ${km(Math.min(...d))}. `; } catch (_) {}
+    }
+    emptyHtml = hasLoc && state.filters.distance !== ''
+      ? empty('search', 'Nenhuma barbearia nesse raio', `${hint}Amplie a distância ou veja sem limite.`, '<button class="btn dark" data-action="clear-distance">Ver sem limite de distância</button>')
+      : empty('search', 'Nada com essa combinação', 'Amplie a distância, suba o preço máximo ou tire algum filtro.', '<button class="btn dark" data-action="clear-filters">Limpar filtros</button>');
+  }
+  const where = hasLoc ? `${state.filters.sort === 'distance' ? 'Mais perto primeiro · ' : ''}Distâncias a partir de ${esc(state.loc?.name || 'sua localização')}${far ? ` · A mais perto fica a ${km(nearest)}. Ainda não há barbearias na sua região.` : ''}` : 'Defina sua localização para ver distâncias';
+  $('resultsHead').innerHTML = `<strong>${n} ${n === 1 ? 'barbearia' : 'barbearias'}</strong><span>${where}</span>${hasFilters() ? '<button class="btn sm ghost" data-action="clear-filters" style="color:var(--ink)">Limpar filtros</button>' : ''}`;
+  $('resultsGrid').innerHTML = n ? `<div class="results-grid">${data.results.map(shopCard).join('')}</div>` : emptyHtml;
 }
 async function renderDiscover() {
   const c = state.meta.counts || {};
@@ -548,7 +611,7 @@ function showAuth(tab = 'login', after = null) {
 async function doAuth(url, body, mode, after) {
   try {
     const d = await api(url, { method: 'POST', body }); state.me = d.user; closeModal();
-    if (state.me.role === 'customer' && state.me.profile?.lat != null) await setLocation(state.me.profile.lat, state.me.profile.lng, state.me.profile.locationName || 'Minha localização');
+    if (state.me.role === 'customer' && state.me.profile?.lat != null) await setLocation(state.me.profile.lat, state.me.profile.lng, state.me.profile.locationName || 'Minha localização', locSource(state.me.profile.locationName));
     toast(mode === 'login' ? `Bem-vindo de volta, ${state.me.name.split(' ')[0]}!` : 'Conta criada com sucesso!');
     if (after) { updateNav(); after(); } else if (state.me.role === 'owner') go('owner'); else if (state.me.role === 'admin') go('admin'); else renderRoute();
   } catch (err) { toast(err.message, 'error'); }
@@ -576,8 +639,9 @@ document.addEventListener('click', async e => {
       case 'location': locationModal(); break;
       case 'gps': gps(); break;
       case 'set-place': await setLocation(Number(d.lat), Number(d.lng), 'Belo Horizonte · ' + d.name); closeModal(); toast(`Localização: ${d.name}.`); if (route.name === 'discover') renderDiscover(); else if (route.name === 'profile') renderProfile(); break;
+      case 'clear-distance': state.filters.distance = ''; drawFilters(); drawResults(); break;
       case 'clear-loc': await setLocation(null, null, ''); closeModal(); if (route.name === 'discover') renderDiscover(); break;
-      case 'clear-filters': state.filters = { ...state.filters, q: '', distance: '', price: '', service: '', rating: '', ambience: '', sort: 'match' }; if ($('searchQ')) $('searchQ').value = ''; drawFilters(); drawResults(); break;
+      case 'clear-filters': state.sortAuto = true; state.filters = { ...state.filters, q: '', distance: '', price: '', service: '', rating: '', ambience: '', sort: state.loc ? 'distance' : 'match' }; if ($('searchQ')) $('searchQ').value = ''; drawFilters(); drawResults(); break;
       case 'toggle-compare': {
         const id = d.id; if (state.compare.has(id)) state.compare.delete(id); else { if (state.compare.size >= 3) { toast('Você pode comparar no máximo 3 barbearias.', 'error'); break; } state.compare.add(id); }
         saveCompare(); toast(state.compare.has(id) ? 'Adicionada à comparação.' : 'Removida da comparação.');
@@ -619,7 +683,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target;
-  if (t.matches('[data-filter]')) { state.filters[t.dataset.filter] = t.value; drawFilters(); drawResults(); }
+  if (t.matches('[data-filter]')) { if (t.dataset.filter === 'sort') state.sortAuto = false; state.filters[t.dataset.filter] = t.dataset.filter === 'sort' ? (t.value || 'match') : t.value; drawFilters(); drawResults(); }
   else if (t.matches('.owner-status')) { try { await api(`/api/owner/appointments/${t.dataset.id}/status`, { method: 'PATCH', body: { status: t.value } }); toast('Status atualizado.'); renderOwner(); } catch (err) { toast(err.message, 'error'); } }
   else if (t.matches('.admin-appt-status')) { try { await api(`/api/admin/appointments/${t.dataset.id}/status`, { method: 'PATCH', body: { status: t.value } }); toast('Status atualizado.'); renderAdmin(); } catch (err) { toast(err.message, 'error'); } }
   else if (t.id === 'presetLoc' && t.value) { const [la, ln] = t.value.split(','); $('scLat').value = la; $('scLng').value = ln; }
@@ -640,9 +704,10 @@ $('mobileMenu').addEventListener('click', () => navEl.classList.toggle('open'));
     const [me, meta] = await Promise.all([api('/api/auth/me'), api('/api/meta')]); state.me = me.user; state.meta = meta;
     const saved = (() => { try { return JSON.parse(lsGet('deu_regua_loc') || 'null'); } catch (_) { return null; } })();
     const p = state.me?.role === 'customer' ? state.me.profile : null;
-    if (p?.lat != null) state.loc = { lat: p.lat, lng: p.lng, name: p.locationName || 'Minha localização' }; else if (saved?.lat != null) state.loc = saved;
-    if (state.loc) { state.filters.lat = state.loc.lat; state.filters.lng = state.loc.lng; }
+    if (p?.lat != null) state.loc = { lat: p.lat, lng: p.lng, name: p.locationName || 'Minha localização', source: locSource(p.locationName) }; else if (saved?.lat != null) state.loc = { ...saved, source: locSource(saved.name, saved.source) };
+    if (state.loc) { state.filters.lat = state.loc.lat; state.filters.lng = state.loc.lng; state.filters.sort = 'distance'; }
   } catch (e) { console.error(e); }
   route = routeFromHash(); try { history.replaceState({ name: route.name, id: null }, ''); } catch (_) {}
   await renderRoute();
+  autoLocate();
 })();
