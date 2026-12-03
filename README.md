@@ -72,10 +72,11 @@ Acesse `http://localhost:3000`.
 ## Estrutura
 
 - `server.js`: API, autenticação, persistência e regras de negócio.
-- `public/index.html`: interface principal.
-- `public/app.js`: SPA e integrações com a API.
+- `public/index.html`: interface principal (novo design).
+- `public/app.js`: SPA que consome a API do `server.js` via `fetch`.
 - `public/styles.css`: layout responsivo.
 - `public/assets`: imagens locais de demonstração.
+- `site/`: versão standalone do mesmo visual, sem servidor (dados no `localStorage`). Não é usada no deploy do Railway.
 - `/data/db.json`: banco persistente em produção.
 - `/data/uploads`: imagens enviadas pelos estabelecimentos.
 
