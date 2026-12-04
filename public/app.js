@@ -224,7 +224,10 @@ async function renderRoute() {
 }
 
 /* ---------- localização ---------- */
-const PLACES = [['Centro', -19.9208, -43.9378], ['Savassi', -19.9372, -43.9344], ['Funcionários', -19.9310, -43.9370], ['Lourdes', -19.9340, -43.9440], ['Santa Efigênia', -19.9260, -43.9220], ['Pampulha', -19.8519, -43.9690], ['Buritis', -19.9760, -43.9590], ['Sion', -19.9560, -43.9300]];
+// Bairros de BH e cidades da região metropolitana (coordenadas aproximadas do centro de cada uma).
+const BH_PLACES = [['Centro', -19.9208, -43.9378], ['Savassi', -19.9372, -43.9344], ['Funcionários', -19.9310, -43.9370], ['Lourdes', -19.9340, -43.9440], ['Santa Efigênia', -19.9260, -43.9220], ['Santa Tereza', -19.9155, -43.9162], ['Sion', -19.9560, -43.9300], ['Cidade Nova', -19.8950, -43.9300], ['Padre Eustáquio', -19.9100, -43.9800], ['Buritis', -19.9760, -43.9590], ['Pampulha', -19.8519, -43.9690], ['Castelo', -19.8670, -43.9900], ['Barreiro', -19.9753, -44.0207], ['Venda Nova', -19.8180, -43.9500]];
+const METRO_CITIES = [['Baldim', -19.2800, -43.9700], ['Betim', -19.9668, -44.1983], ['Brumadinho', -20.1431, -44.2000], ['Caeté', -19.9006, -43.6706], ['Capim Branco', -19.5470, -44.1230], ['Confins', -19.6286, -43.9755], ['Contagem', -19.9319, -44.0539], ['Esmeraldas', -19.7636, -44.3139], ['Florestal', -19.8878, -44.4308], ['Ibirité', -20.0219, -44.0583], ['Igarapé', -20.0700, -44.3050], ['Itaguara', -20.3900, -44.4900], ['Itatiaiuçu', -20.1900, -44.4000], ['Jaboticatubas', -19.5150, -43.7400], ['Juatuba', -19.9450, -44.3400], ['Lagoa Santa', -19.6272, -43.8947], ['Mário Campos', -20.0600, -44.1900], ['Mateus Leme', -19.9900, -44.4300], ['Matozinhos', -19.5550, -44.0800], ['Nova Lima', -19.9856, -43.8466], ['Nova União', -19.6900, -43.5800], ['Pedro Leopoldo', -19.6264, -44.0428], ['Raposos', -19.9650, -43.8000], ['Ribeirão das Neves', -19.7669, -44.0867], ['Rio Acima', -20.0870, -43.7900], ['Rio Manso', -20.2700, -44.3100], ['Sabará', -19.8833, -43.8267], ['Santa Luzia', -19.7697, -43.8514], ['São Joaquim de Bicas', -20.0450, -44.2750], ['São José da Lapa', -19.6950, -43.9570], ['Sarzedo', -20.0370, -44.1450], ['Taquaraçu de Minas', -19.6500, -43.6800], ['Vespasiano', -19.6925, -43.9233]];
+const placeBtn = (full, short, la, ln) => `<button class="opt ${state.loc?.name === full ? 'on' : ''}" data-action="set-place" data-name="${esc(short)}" data-full="${esc(full)}" data-lat="${la}" data-lng="${ln}"><span>${ic('pin')}</span><strong>${esc(short)}</strong></button>`;
 const GPS_DENIED = 'deu_regua_gps_denied', LOC_OFF = 'deu_regua_loc_off';
 const locSource = (name, source) => source || (name === 'Localização atual' ? 'gps' : /^Aproximada/.test(name || '') ? 'ip' : 'manual');
 async function setLocation(lat, lng, name, source = 'manual') {
@@ -246,7 +249,10 @@ function refreshLocUI() {
 }
 function locationModal() {
   openModal(modalShell('Onde você está?', `<p class="muted" style="margin-bottom:16px">A distância até cada barbearia é calculada a partir deste ponto. Se o GPS não estiver disponível, usamos uma posição aproximada pelo seu IP. A localização serve só para calcular distâncias.</p>
-    <div class="loc-grid">${PLACES.map(([n, la, ln]) => `<button class="opt ${state.loc?.name === 'Belo Horizonte · ' + n ? 'on' : ''}" data-action="set-place" data-name="${esc(n)}" data-lat="${la}" data-lng="${ln}"><span>${ic('pin')}</span><strong>${esc(n)}</strong></button>`).join('')}</div>
+    <div class="loc-scroll" style="max-height:46vh;overflow:auto;margin:0 -4px 14px;padding:0 4px">
+      <h4 class="loc-title">Belo Horizonte</h4><div class="loc-grid">${BH_PLACES.map(([n, la, ln]) => placeBtn('Belo Horizonte · ' + n, n, la, ln)).join('')}</div>
+      <h4 class="loc-title">Região metropolitana</h4><div class="loc-grid">${METRO_CITIES.map(([n, la, ln]) => placeBtn(n, n, la, ln)).join('')}</div>
+    </div>
     <div class="form-actions" style="justify-content:space-between"><button class="btn light" data-action="gps">${ic('locate')} Usar GPS do aparelho</button>${state.loc ? '<button class="btn ghost" data-action="clear-loc">Remover localização</button>' : ''}</div>`));
 }
 const getPosition = opts => new Promise((ok, fail) => navigator.geolocation.getCurrentPosition(ok, fail, opts));
@@ -638,7 +644,7 @@ document.addEventListener('click', async e => {
       case 'goto-owner': go('owner'); break;
       case 'location': locationModal(); break;
       case 'gps': gps(); break;
-      case 'set-place': await setLocation(Number(d.lat), Number(d.lng), 'Belo Horizonte · ' + d.name); closeModal(); toast(`Localização: ${d.name}.`); if (route.name === 'discover') renderDiscover(); else if (route.name === 'profile') renderProfile(); break;
+      case 'set-place': await setLocation(Number(d.lat), Number(d.lng), d.full || ('Belo Horizonte · ' + d.name)); closeModal(); toast(`Localização: ${d.name}.`); if (route.name === 'discover') renderDiscover(); else if (route.name === 'profile') renderProfile(); break;
       case 'clear-distance': state.filters.distance = ''; drawFilters(); drawResults(); break;
       case 'clear-loc': await setLocation(null, null, ''); closeModal(); if (route.name === 'discover') renderDiscover(); break;
       case 'clear-filters': state.sortAuto = true; state.filters = { ...state.filters, q: '', distance: '', price: '', service: '', rating: '', ambience: '', sort: state.loc ? 'distance' : 'match' }; if ($('searchQ')) $('searchQ').value = ''; drawFilters(); drawResults(); break;
