@@ -97,6 +97,23 @@ const EXTRA_SERVICES = [
   { name:'Corte + Barba', description:'Combo completo.', price:62, duration:70, styles:['Barba','Social'] }
 ];
 
+// Fotos de cada barbearia extra: capa, rosto de cada barbeiro (na ordem de EXTRA_SHOPS) e trabalhos [id, título, estilo]. Tudo do Pexels.
+const EXTRA_PHOTOS = {
+  'dom-corte-contagem':        { cover:9146943,  faces:[5337945, 5337943],  works:[[7956498,'Degradê','Degradê']] },
+  'navalha-de-ouro-betim':     { cover:37764947, faces:[3998391],           works:[[5337944,'Social','Social']] },
+  'vila-nova-barber-club':     { cover:37514899, faces:[5337946, 7460149],  works:[[37339533,'Freestyle','Freestyle']] },
+  'barbearia-sabara-velha':    { cover:32847602, faces:[4850600],           works:[[16098668,'Social','Social']] },
+  'santa-luzia-cuts':          { cover:37375329, faces:[12290662],          works:[[37339530,'Freestyle','Freestyle']] },
+  'neves-barber-shop':         { cover:9280243,  faces:[12290654],          works:[[11373111,'Degradê','Degradê']] },
+  'ibirite-studio-barber':     { cover:8867158,  faces:[12290652],          works:[[12706272,'Social','Social']] },
+  'lagoa-santa-barber-house':  { cover:16474397, faces:[11748915, 17065388], works:[[37339535,'Freestyle','Freestyle']] },
+  'vespasiano-corte-fino':     { cover:9430198,  faces:[4781448],           works:[[37339531,'Freestyle','Freestyle']] },
+  'caete-barbearia-1900':      { cover:11683960, faces:[3214783],           works:[[7956486,'Social','Social']] },
+  'pedro-leopoldo-barber-lab': { cover:14011984, faces:[4085475],           works:[[39559324,'Degradê','Degradê']] },
+  'brumadinho-barber-co':      { cover:7922651,  faces:[27667653],          works:[[1485993,'Social','Social']] },
+  'sete-lagoas-barber-point':  { cover:37663563, faces:[35306538, 35306531], works:[[6487911,'Degradê','Degradê']] }
+};
+
 class JsonStore {
   constructor(file) { this.file = file; this.data = null; this.queue = Promise.resolve(); }
   async init() {
@@ -115,23 +132,33 @@ class JsonStore {
   }
   seedExtraShops() {
     const d = this.data, have = new Set(d.shops.map(x => x.slug));
-    const covers = ['shop-1','shop-2','shop-3'], faces = ['barber-1','barber-2','barber-3','barber-4','barber-default'], works = ['work-1','work-2','work-3','work-4'];
     const defaultSchedule = { days:[1,2,3,4,5,6], start:'09:00', end:'19:00' };
-    let added = false, n = 0;
+    let changed = false, n = 0;
     for (const x of EXTRA_SHOPS) {
-      if (have.has(x.slug)) continue;
-      added = true;
-      const shopId = id(), t = nowIso();
-      d.shops.push({ id:shopId, ownerId:null, name:x.name, slug:x.slug, description:x.desc, address:x.address, city:x.city, state:'MG', zip:x.zip, lat:x.lat, lng:x.lng, phone:x.phone, ambienceStyles:x.amb, photo:IMG[covers[n % covers.length]], featured:x.featured, plan:x.plan, active:true, createdAt:t, updatedAt:t });
-      x.barbers.forEach(([name, specialties, bio], i) => {
-        const barberId = id();
-        d.barbers.push({ id:barberId, shopId, name, bio, specialties, photo:IMG[faces[(n + i) % faces.length]], schedule:defaultSchedule, active:true, createdAt:t });
-        if (i === 0) d.portfolio.push({ id:id(), shopId, barberId, title:specialties[0], imageUrl:IMG[works[n % works.length]], styles:[specialties[0]], createdAt:t });
-      });
-      EXTRA_SERVICES.forEach((sv, i) => d.services.push({ id:id(), shopId, ...sv, price:sv.price + (n % 4) * 4 + (x.plan === 'professional' ? 10 : 0), active:true }));
+      const ph = EXTRA_PHOTOS[x.slug];
+      if (!have.has(x.slug)) {
+        changed = true;
+        const shopId = id(), t = nowIso();
+        d.shops.push({ id:shopId, ownerId:null, name:x.name, slug:x.slug, description:x.desc, address:x.address, city:x.city, state:'MG', zip:x.zip, lat:x.lat, lng:x.lng, phone:x.phone, ambienceStyles:x.amb, photo:px(ph.cover, 1200), featured:x.featured, plan:x.plan, active:true, createdAt:t, updatedAt:t });
+        x.barbers.forEach(([name, specialties, bio], i) => d.barbers.push({ id:id(), shopId, name, bio, specialties, photo:px(ph.faces[i], 500), schedule:defaultSchedule, active:true, createdAt:t }));
+        ph.works.forEach(([pid, title, style], i) => d.portfolio.push({ id:id(), shopId, barberId:d.barbers.find(b => b.shopId === shopId && b.name === x.barbers[Math.min(i, x.barbers.length - 1)][0]).id, title, imageUrl:px(pid, 900), styles:[style], createdAt:t }));
+        EXTRA_SERVICES.forEach(sv => d.services.push({ id:id(), shopId, ...sv, price:sv.price + (n % 4) * 4 + (x.plan === 'professional' ? 10 : 0), active:true }));
+      } else {
+        // Bancos que já tinham a barbearia (com fotos repetidas): põe as fotos próprias, só onde ainda é foto do Pexels.
+        const shop = d.shops.find(y => y.slug === x.slug), isPx = v => /^https:\/\/images\.pexels\.com\//.test(v || '');
+        const set = (o, k, v) => { if (isPx(o[k]) && o[k] !== v) { o[k] = v; changed = true; } };
+        set(shop, 'photo', px(ph.cover, 1200));
+        x.barbers.forEach(([name], i) => { const b = d.barbers.find(y => y.shopId === shop.id && y.name === name); if (b) set(b, 'photo', px(ph.faces[i], 500)); });
+        const items = d.portfolio.filter(y => y.shopId === shop.id).sort((p, q) => String(p.createdAt).localeCompare(String(q.createdAt)));
+        ph.works.forEach(([pid, title, style], i) => {
+          if (items[i]) { set(items[i], 'imageUrl', px(pid, 900)); if (items[i].imageUrl === px(pid, 900) && items[i].title !== title) { items[i].title = title; items[i].styles = [style]; changed = true; } return; }
+          const b = d.barbers.find(y => y.shopId === shop.id && y.name === x.barbers[Math.min(i, x.barbers.length - 1)][0]);
+          if (b) { d.portfolio.push({ id:id(), shopId:shop.id, barberId:b.id, title, imageUrl:px(pid, 900), styles:[style], createdAt:nowIso() }); changed = true; }
+        });
+      }
       n++;
     }
-    return added;
+    return changed;
   }
   // Bancos criados antes das fotos reais apontam para as ilustrações antigas em /assets: troca pelas fotos.
   migrateImages() {
