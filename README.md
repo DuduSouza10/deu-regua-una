@@ -90,3 +90,7 @@ Acesse `http://localhost:3000`.
 ## Créditos das imagens
 
 As fotos de barbearias, barbeiros e cortes vêm do [Pexels](https://www.pexels.com) (licença gratuita): Marvin Sacdalan, Stacey Koenitz, Pavel Danilyuk, RDNE Stock project, Marcelo Verfe, Antoni Shkraba, Ryan Klaus, Leonardo Hidalgo, Ali Aliev, DΛVΞ GΛRCIΛ e outros. Os endereços ficam em `IMG` no `server.js`; bancos antigos são migrados sozinhos na inicialização.
+
+## Barbearias de demonstração
+
+Além das 3 barbearias de BH, o seed traz 13 na região metropolitana (Contagem, Betim, Nova Lima, Sabará, Santa Luzia, Ribeirão das Neves, Ibirité, Lagoa Santa, Vespasiano, Caeté, Pedro Leopoldo, Brumadinho e Sete Lagoas), de 11 a 60 km do centro. Nomes, endereços e telefones são fictícios. Bancos já existentes recebem as novas barbearias na inicialização (a checagem é pelo `slug`, então nada é duplicado nem apagado).

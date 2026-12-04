@@ -74,6 +74,29 @@ const IMG = {
   'work-1': px(12074386, 900), 'work-2': px(37339534, 900), 'work-3': px(39559325, 900), 'work-4': px(7781848, 900)
 };
 
+// Barbearias de demonstração na região metropolitana de BH (endereços e telefones fictícios, só para o projeto acadêmico).
+// Entram no banco existente na inicialização, sem apagar nada: a checagem é pelo slug.
+const EXTRA_SHOPS = [
+  { name:'Dom Corte Contagem', slug:'dom-corte-contagem', city:'Contagem', address:'Av. João César de Oliveira, 410', zip:'32310-000', lat:-19.9395, lng:-44.0530, phone:'(31) 3351-4100', amb:['Moderno','Descontraído'], plan:'professional', featured:true, desc:'Degradê, barba e atendimento rápido no centro de Contagem.', barbers:[['Rodrigo Alves',['Degradê','Barba'],'Degradê na régua e barba alinhada.'],['Thiago Mota',['Social','Americano'],'Cortes sociais e americano com acabamento limpo.']] },
+  { name:'Navalha de Ouro Betim', slug:'navalha-de-ouro-betim', city:'Betim', address:'Rua do Rosário, 215', zip:'32600-000', lat:-19.9678, lng:-44.1985, phone:'(31) 3532-2200', amb:['Clássico','Tranquilo'], plan:'basic', featured:false, desc:'Barbearia tradicional com navalha, toalha quente e cortes sociais.', barbers:[['Edson Pires',['Social','Barba','Clássico'],'Mais de 15 anos de navalha e tesoura.']] },
+  { name:'Vila Nova Barber Club', slug:'vila-nova-barber-club', city:'Nova Lima', address:'Alameda Oscar Niemeyer, 330', zip:'34000-000', lat:-19.9850, lng:-43.8470, phone:'(31) 3541-7700', amb:['Premium','Moderno'], plan:'professional', featured:true, desc:'Ambiente premium com bebidas, barba terapia e cortes de passarela.', barbers:[['Bruno Carvalho',['Degradê','Visagismo','Barba'],'Visagismo e cortes sob medida.'],['Felipe Duarte',['Freestyle','Degradê'],'Desenhos e freestyle com precisão.']] },
+  { name:'Barbearia Sabará Velha', slug:'barbearia-sabara-velha', city:'Sabará', address:'Rua Dom Pedro II, 98', zip:'34505-000', lat:-19.8840, lng:-43.8260, phone:'(31) 3672-1500', amb:['Clássico','Descontraído'], plan:'basic', featured:false, desc:'Barbearia de bairro no centro histórico de Sabará, corte e barba a bom preço.', barbers:[['Geraldo Nunes',['Social','Clássico','Barba'],'Barbeiro da região há décadas.']] },
+  { name:'Santa Luzia Cuts', slug:'santa-luzia-cuts', city:'Santa Luzia', address:'Av. Brasília, 1020', zip:'33010-000', lat:-19.7700, lng:-43.8510, phone:'(31) 3641-9000', amb:['Street','Moderno'], plan:'freemium', featured:false, desc:'Estilo street: degradê, freestyle e corte infantil.', barbers:[['Wesley Souza',['Degradê','Freestyle','Infantil'],'Degradê e desenho com foco no street.']] },
+  { name:'Neves Barber Shop', slug:'neves-barber-shop', city:'Ribeirão das Neves', address:'Rua Padre Eustáquio, 77', zip:'33880-000', lat:-19.7670, lng:-44.0870, phone:'(31) 3624-3300', amb:['Descontraído','Street'], plan:'freemium', featured:false, desc:'Atendimento rápido, sem frescura, com cortes atuais.', barbers:[['Matheus Lopes',['Degradê','Americano','Infantil'],'Cortes atuais e corte infantil.']] },
+  { name:'Ibirité Studio Barber', slug:'ibirite-studio-barber', city:'Ibirité', address:'Av. Marcos Ferreira, 540', zip:'32400-000', lat:-20.0220, lng:-44.0580, phone:'(31) 3541-1200', amb:['Moderno','Tranquilo'], plan:'basic', featured:false, desc:'Corte, barba e sobrancelha em ambiente tranquilo.', barbers:[['Alan Ribeiro',['Social','Barba','Visagismo'],'Corte social e barba.']] },
+  { name:'Lagoa Santa Barber House', slug:'lagoa-santa-barber-house', city:'Lagoa Santa', address:'Rua Pará, 150', zip:'33400-000', lat:-19.6270, lng:-43.8900, phone:'(31) 3681-4400', amb:['Tranquilo','Premium'], plan:'professional', featured:true, desc:'Barbearia perto da lagoa, com agendamento por horário e barba terapia.', barbers:[['Vinícius Prado',['Degradê','Barba','Americano'],'Degradê e barba desenhada.'],['Otávio Brandão',['Social','Clássico'],'Cortes clássicos com tesoura.']] },
+  { name:'Vespasiano Corte Fino', slug:'vespasiano-corte-fino', city:'Vespasiano', address:'Av. Ver. Alcides Leão, 215', zip:'33200-000', lat:-19.6920, lng:-43.9230, phone:'(31) 3621-6600', amb:['Clássico','Descontraído'], plan:'basic', featured:false, desc:'Corte fino, barba e atendimento com hora marcada.', barbers:[['Leandro Cruz',['Social','Degradê'],'Acabamento fino e tesoura.']] },
+  { name:'Caeté Barbearia 1900', slug:'caete-barbearia-1900', city:'Caeté', address:'Rua Santo Antônio, 60', zip:'34800-000', lat:-19.9000, lng:-43.6700, phone:'(31) 3651-0900', amb:['Clássico','Tranquilo'], plan:'freemium', featured:false, desc:'Barbearia de ambiente antigo, navalha e toalha quente.', barbers:[['Sebastião Moreira',['Clássico','Barba','Social'],'Navalha e toalha quente.']] },
+  { name:'Pedro Leopoldo Barber Lab', slug:'pedro-leopoldo-barber-lab', city:'Pedro Leopoldo', address:'Rua Coronel Lima, 305', zip:'33600-000', lat:-19.6260, lng:-44.0430, phone:'(31) 3661-2500', amb:['Moderno','Street'], plan:'basic', featured:false, desc:'Degradê, freestyle e tendências para quem não quer ir até BH.', barbers:[['Henrique Dias',['Degradê','Freestyle'],'Degradê e freestyle.']] },
+  { name:'Brumadinho Barber Co.', slug:'brumadinho-barber-co', city:'Brumadinho', address:'Av. Marlene Castanheira, 120', zip:'35460-000', lat:-20.1430, lng:-44.2000, phone:'(31) 3571-3000', amb:['Tranquilo','Premium'], plan:'basic', featured:false, desc:'Corte, barba e cerveja gelada a 50 km do centro de BH.', barbers:[['Cristiano Melo',['Social','Barba','Americano'],'Corte social e barba completa.']] },
+  { name:'Sete Lagoas Barber Point', slug:'sete-lagoas-barber-point', city:'Sete Lagoas', address:'Rua Marechal Floriano, 290', zip:'35700-000', lat:-19.4660, lng:-44.2470, phone:'(31) 3771-8800', amb:['Moderno','Descontraído'], plan:'professional', featured:false, desc:'Cortes modernos, barba e atendimento infantil em Sete Lagoas.', barbers:[['Diego Faria',['Degradê','Infantil','Americano'],'Degradê e corte infantil.'],['Renan Teixeira',['Freestyle','Barba'],'Barba e freestyle.']] }
+];
+const EXTRA_SERVICES = [
+  { name:'Corte', description:'Corte com máquina e tesoura.', price:38, duration:40, styles:['Social','Degradê'] },
+  { name:'Barba', description:'Barba com toalha quente.', price:30, duration:30, styles:['Barba'] },
+  { name:'Corte + Barba', description:'Combo completo.', price:62, duration:70, styles:['Barba','Social'] }
+];
+
 class JsonStore {
   constructor(file) { this.file = file; this.data = null; this.queue = Promise.resolve(); }
   async init() {
@@ -87,7 +110,28 @@ class JsonStore {
       await this.persist();
     }
     this.ensureShape();
-    if (this.migrateImages()) await this.persist();
+    const migrated = this.migrateImages(), added = this.seedExtraShops();
+    if (migrated || added) await this.persist();
+  }
+  seedExtraShops() {
+    const d = this.data, have = new Set(d.shops.map(x => x.slug));
+    const covers = ['shop-1','shop-2','shop-3'], faces = ['barber-1','barber-2','barber-3','barber-4','barber-default'], works = ['work-1','work-2','work-3','work-4'];
+    const defaultSchedule = { days:[1,2,3,4,5,6], start:'09:00', end:'19:00' };
+    let added = false, n = 0;
+    for (const x of EXTRA_SHOPS) {
+      if (have.has(x.slug)) continue;
+      added = true;
+      const shopId = id(), t = nowIso();
+      d.shops.push({ id:shopId, ownerId:null, name:x.name, slug:x.slug, description:x.desc, address:x.address, city:x.city, state:'MG', zip:x.zip, lat:x.lat, lng:x.lng, phone:x.phone, ambienceStyles:x.amb, photo:IMG[covers[n % covers.length]], featured:x.featured, plan:x.plan, active:true, createdAt:t, updatedAt:t });
+      x.barbers.forEach(([name, specialties, bio], i) => {
+        const barberId = id();
+        d.barbers.push({ id:barberId, shopId, name, bio, specialties, photo:IMG[faces[(n + i) % faces.length]], schedule:defaultSchedule, active:true, createdAt:t });
+        if (i === 0) d.portfolio.push({ id:id(), shopId, barberId, title:specialties[0], imageUrl:IMG[works[n % works.length]], styles:[specialties[0]], createdAt:t });
+      });
+      EXTRA_SERVICES.forEach((sv, i) => d.services.push({ id:id(), shopId, ...sv, price:sv.price + (n % 4) * 4 + (x.plan === 'professional' ? 10 : 0), active:true }));
+      n++;
+    }
+    return added;
   }
   // Bancos criados antes das fotos reais apontam para as ilustrações antigas em /assets: troca pelas fotos.
   migrateImages() {

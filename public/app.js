@@ -201,7 +201,7 @@ function updateNav() {
 function accountArea(themeBtn) {
   accountEl.innerHTML = themeBtn + (state.me
     ? `<a href="#profile" data-go="profile" class="account-chip"><span class="avatar-sm">${esc(initials(state.me.name))}</span><div><strong>${esc(state.me.name.split(' ')[0])}</strong><small>${roleLabel(state.me.role)}</small></div></a><button class="btn sm ghost" data-action="logout">Sair</button>`
-    : `<button class="btn sm ghost" data-action="auth">Entrar</button><button class="btn sm primary" data-action="random-site">Criar conta</button>`);
+    : `<button class="btn sm ghost" data-action="auth">Entrar</button><button class="btn sm primary" data-action="auth" data-tab="register">Criar conta</button>`);
 }
 
 async function renderRoute() {
@@ -354,7 +354,7 @@ async function renderDiscover() {
   appEl.innerHTML = `<section class="page">
     <div class="sign"><div class="hero">
       <div class="hero-copy">
-        <span class="eyebrow">Barbearias e barbeiros · Belo Horizonte</span>
+        <span class="eyebrow">Barbearias e barbeiros · BH e região metropolitana</span>
         <h1>Corte bom é o que <em>dá régua.</em></h1>
         <p class="lead">Compare estilo, distância, preço e nota. Escolha o barbeiro, veja o portfólio e marque o horário sem ligar para ninguém.</p>
         <form class="hero-search" id="heroSearch" role="search">${ic('search')}<input id="searchQ" type="search" value="${esc(state.filters.q)}" placeholder="Degradê, João, barba, freestyle…" aria-label="Buscar barbearia ou barbeiro" autocomplete="off"><button class="btn primary" type="submit">Buscar</button></form>
@@ -633,7 +633,6 @@ document.addEventListener('click', async e => {
       case 'back': if (history.length > 1) history.back(); else go('discover'); break;
       case 'theme': { const dark = (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark'; document.documentElement.dataset.theme = dark ? 'light' : 'dark'; lsSet('deu_regua_theme', dark ? 'light' : 'dark'); updateNav(); break; }
       case 'auth': showAuth(d.tab || 'login'); break;
-      case 'random-site': { const sites = ['https://www.wikipedia.org','https://www.youtube.com','https://www.reddit.com','https://www.nasa.gov','https://www.twitch.tv','https://www.github.com','https://www.imdb.com','https://www.spotify.com']; location.href = sites[Math.floor(Math.random() * sites.length)]; break; }
       case 'demo': await doAuth('/api/auth/login', { email: d.email, password: 'demo123' }, 'login', null); break;
       case 'logout': await api('/api/auth/logout', { method: 'POST' }); state.me = null; toast('Sessão encerrada.'); go('discover'); break;
       case 'goto-owner': go('owner'); break;
