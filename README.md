@@ -93,4 +93,6 @@ As fotos de barbearias, barbeiros e cortes vêm do [Pexels](https://www.pexels.c
 
 ## Barbearias de demonstração
 
-Além das 3 barbearias de BH, o seed traz 13 na região metropolitana (Contagem, Betim, Nova Lima, Sabará, Santa Luzia, Ribeirão das Neves, Ibirité, Lagoa Santa, Vespasiano, Caeté, Pedro Leopoldo, Brumadinho e Sete Lagoas), de 11 a 60 km do centro. Nomes, endereços e telefones são fictícios. Bancos já existentes recebem as novas barbearias na inicialização (a checagem é pelo `slug`, então nada é duplicado nem apagado).
+O seed traz 26 barbearias: 3 originais e 10 novas em bairros de BH (Lourdes, Santa Tereza, Pampulha, Buritis, Padre Eustáquio, Barreiro, Venda Nova, Cidade Nova, Sion e Castelo, de 1 a 12 km do centro) e 13 na região metropolitana (Contagem, Betim, Nova Lima, Sabará, Santa Luzia, Ribeirão das Neves, Ibirité, Lagoa Santa, Vespasiano, Caeté, Pedro Leopoldo, Brumadinho e Sete Lagoas). Cada uma tem 1 a 3 barbeiros e de 8 a 15 opções de corte e serviço, escolhidas conforme as especialidades dos barbeiros. Nomes, endereços e telefones são fictícios.
+
+Os dados extras ficam em `extras.js`. Bancos já existentes recebem tudo na inicialização, sem duplicar e sem apagar nada (a checagem é por `slug` e por nome).

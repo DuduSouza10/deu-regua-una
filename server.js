@@ -67,6 +67,7 @@ function hourSaoPaulo(value) {
 
 // Fotos reais (Pexels, licença gratuita). Fotógrafos: Marvin Sacdalan, Stacey Koenitz, Pavel Danilyuk, RDNE Stock project,
 // Marcelo Verfe, Antoni Shkraba, Ryan Klaus, Leonardo Hidalgo, Ali Aliev, DΛVΞ GΛRCIΛ e outros.
+const { ORIGINAL_EXTRA_BARBERS, SHOPS: BH_SHOPS, METRO_EXTRA_BARBERS, CATALOG } = require('./extras');
 const px = (photoId, w) => `https://images.pexels.com/photos/${photoId}/pexels-photo-${photoId}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
 const IMG = {
   'shop-1': px(13138476, 1200), 'shop-2': px(8218487, 1200), 'shop-3': px(7518728, 1200), 'shop-default': px(13138476, 1200),
@@ -127,8 +128,8 @@ class JsonStore {
       await this.persist();
     }
     this.ensureShape();
-    const migrated = this.migrateImages(), added = this.seedExtraShops();
-    if (migrated || added) await this.persist();
+    const migrated = this.migrateImages(), added = this.seedExtraShops(), more = this.seedMore();
+    if (migrated || added || more) await this.persist();
   }
   seedExtraShops() {
     const d = this.data, have = new Set(d.shops.map(x => x.slug));
@@ -157,6 +158,48 @@ class JsonStore {
         });
       }
       n++;
+    }
+    return changed;
+  }
+  // Barbearias dentro de BH, mais barbeiros e mais opções de corte para todas as barbearias de demonstração.
+  seedMore() {
+    const d = this.data, t0 = nowIso();
+    const sched = { days:[1,2,3,4,5,6], start:'09:00', end:'19:00' };
+    let changed = false;
+    const bySlug = slug => d.shops.find(x => x.slug === slug);
+    const ensureBarbers = (shop, list) => {
+      for (const [name, specialties, bio, face] of list) {
+        if (d.barbers.some(b => b.shopId === shop.id && b.name === name)) continue;
+        d.barbers.push({ id:id(), shopId:shop.id, name, bio, specialties, photo:px(face, 500), schedule:sched, active:true, createdAt:t0 });
+        changed = true;
+      }
+    };
+    const demo = new Set(['regua-13', 'classico-bh', 'barber-lab', ...EXTRA_SHOPS.map(x => x.slug)]);
+    for (const x of BH_SHOPS) {
+      demo.add(x.slug);
+      let shop = bySlug(x.slug);
+      if (!shop) {
+        shop = { id:id(), ownerId:null, name:x.name, slug:x.slug, description:x.desc, address:x.address, city:x.city, state:'MG', zip:x.zip, lat:x.lat, lng:x.lng, phone:x.phone, ambienceStyles:x.amb, photo:px(x.cover, 1200), featured:x.featured, plan:x.plan, active:true, createdAt:t0, updatedAt:t0 };
+        d.shops.push(shop);
+        changed = true;
+      }
+      ensureBarbers(shop, x.barbers);
+      if (x.works.length && !d.portfolio.some(p => p.shopId === shop.id)) {
+        const b = d.barbers.find(y => y.shopId === shop.id && y.name === x.barbers[0][0]);
+        x.works.forEach(([pid, title, style]) => d.portfolio.push({ id:id(), shopId:shop.id, barberId:b.id, title, imageUrl:px(pid, 900), styles:[style], createdAt:t0 }));
+        changed = true;
+      }
+    }
+    for (const [slug, list] of Object.entries({ ...ORIGINAL_EXTRA_BARBERS, ...METRO_EXTRA_BARBERS })) { const shop = bySlug(slug); if (shop) ensureBarbers(shop, list); }
+    for (const shop of d.shops) {
+      if (!demo.has(shop.slug)) continue;
+      const specs = new Set(d.barbers.filter(b => b.shopId === shop.id && b.active !== false).flatMap(b => b.specialties || []));
+      const have = new Set(d.services.filter(s => s.shopId === shop.id).map(s => s.name));
+      for (const [name, description, price, duration, styles, spec] of CATALOG) {
+        if (have.has(name) || (spec !== '*' && !specs.has(spec))) continue;
+        d.services.push({ id:id(), shopId:shop.id, name, description, price:price + (shop.plan === 'professional' ? 8 : 0), duration, styles, active:true });
+        changed = true;
+      }
     }
     return changed;
   }
