@@ -3,98 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Caso Aberto · true crime com fatos e fontes</title>
-<meta name="description" content="Casos criminais que marcaram a Justiça, contados com base em registros públicos e na imprensa.">
-<meta name="theme-color" content="#db2777">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<title>Deu Régua</title>
+<meta name="description" content="Encontre barbearias e barbeiros por estilo, preço, distância e avaliação. Agende online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/jornal.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#db2777">
+<link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="/" aria-label="Caso Aberto, início"><img src="/assets/favicon.svg" alt=""><span>Caso <i>Aberto</i></span></a>
-  <nav><a href="#epstein">Epstein</a><a href="#diddy">Diddy</a><a href="#fontes">Fontes</a></nav>
-</div></header>
+<div class="topbar-wrap">
+  <header class="topbar">
+    <a class="brand" href="#discover" data-go="discover" aria-label="Deu Régua, início"><img src="/assets/favicon.svg" alt=""><b>Deu <i>Régua</i></b></a>
+    <nav id="mainNav" class="main-nav" aria-label="Principal"></nav>
+    <div id="accountArea" class="account-area"></div>
+    <button class="icon-btn mobile-menu" id="mobileMenu" aria-label="Abrir menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </header>
+</div>
 
-<main class="wrap">
-  <section class="hero">
+<main id="app" class="app-shell"><div class="page-loader"><span></span><span></span><span></span></div></main>
+
+<div class="footer-wrap">
+  <footer class="footer">
     <div>
-      <span class="eyebrow">True crime · fatos e fontes</span>
-      <h1>Casos que <em>abalaram</em> a Justiça.</h1>
-      <p>Linha do tempo, decisões judiciais e o que está (e o que não está) provado, sempre com base em registros públicos e na imprensa.</p>
+      <div class="brand-row"><img src="/assets/favicon.svg" alt=""><b>Deu Régua</b></div>
+      <p style="margin-top:12px;max-width:40ch">Descubra barbearias, compare perfis e agende o corte certo para o seu estilo.</p>
     </div>
-    <div class="sheep"><img src="/assets/ovelha.svg" alt="Ovelha rosa, mascote do site"></div>
-  </section>
+    <div><h5>Navegar</h5><a href="#discover" data-go="discover">Descobrir</a><a href="#compare" data-go="compare">Comparar</a><a href="#plans" data-go="plans">Planos</a><a href="#profile" data-go="profile">Minha conta</a></div>
+    
+    <div class="footer-bottom"><div class="pole-bar" aria-hidden="true"></div><small>Projeto acadêmico · Deu Régua · Fotos: <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a></small></div>
+  </footer>
+</div>
 
-  <section class="cards" aria-label="Matérias em destaque">
-    <a class="card" href="#epstein">
-      <div class="photo"><img src="/assets/epstein.jpg" alt="Jeffrey Epstein"><span class="ph">Foto: Jeffrey Epstein<br><small>(coloque em /assets/epstein.jpg)</small></span></div>
-      <div class="body"><span class="tag">Caso Epstein</span><h2>O caso Jeffrey Epstein</h2><p>Do acordo de 2008 na Flórida à morte sob custódia em 2019 e à condenação de Ghislaine Maxwell.</p></div>
-    </a>
-    <a class="card" href="#diddy">
-      <div class="photo"><img src="/assets/diddy.jpg" alt="Sean “Diddy” Combs"><span class="ph">Foto: Sean “Diddy” Combs<br><small>(coloque em /assets/diddy.jpg)</small></span></div>
-      <div class="body"><span class="tag">Caso Combs</span><h2>O julgamento de Diddy</h2><p>Prisão em 2024, julgamento em 2025: o que o júri decidiu em cada acusação.</p></div>
-    </a>
-  </section>
+<div id="modalRoot" class="modal-root" aria-live="polite"></div>
+<div id="toastRoot" class="toast-root" aria-live="polite"></div>
 
-  <article id="epstein">
-    <span class="tag">Matéria</span>
-    <h2>O caso Jeffrey Epstein</h2>
-    <figure>
-      <div class="photo"><img src="/assets/epstein.jpg" alt="Jeffrey Epstein"><span class="ph">Foto: Jeffrey Epstein</span></div>
-      <figcaption>Jeffrey Epstein (1953–2019). Use imagem com licença editorial e informe o crédito aqui.</figcaption>
-    </figure>
-    <p>Jeffrey Epstein era um financista norte-americano. Ele foi alvo de duas grandes investigações criminais por crimes sexuais envolvendo menores de idade, e o caso se tornou um dos mais conhecidos da história recente dos Estados Unidos.</p>
-    <h3>Linha do tempo</h3>
-    <ul class="timeline">
-      <li><b>2008</b> — Na Flórida, Epstein se declara culpado de duas acusações estaduais, entre elas aliciar uma menor de idade para prostituição. Cumpre cerca de 13 meses, com liberdade para trabalhar durante o dia. O acordo gera críticas por ter evitado acusações federais.</li>
-      <li><b>Julho de 2019</b> — É preso em Nova York e acusado, na Justiça federal, de tráfico sexual de menores.</li>
-      <li><b>10 de agosto de 2019</b> — É encontrado morto na prisão em Manhattan. O legista da cidade de Nova York concluiu que foi suicídio.</li>
-      <li><b>Dezembro de 2021</b> — Ghislaine Maxwell, ex-companheira de Epstein, é condenada por tráfico sexual de menores e outros crimes. Em 2022 é sentenciada a 20 anos de prisão.</li>
-    </ul>
-    <p class="note">Por causa da morte, Epstein não chegou a ser julgado nas acusações federais. Documentos e processos ligados ao caso continuam sendo divulgados, então confira nas fontes abaixo se há novidades.</p>
-  </article>
-
-  <article id="diddy">
-    <span class="tag">Matéria</span>
-    <h2>O julgamento de Sean “Diddy” Combs</h2>
-    <figure>
-      <div class="photo"><img src="/assets/diddy.jpg" alt="Sean “Diddy” Combs"><span class="ph">Foto: Sean “Diddy” Combs</span></div>
-      <figcaption>Sean “Diddy” Combs. Use imagem com licença editorial e informe o crédito aqui.</figcaption>
-    </figure>
-    <p>Sean Combs, empresário e produtor musical conhecido como Diddy, foi processado pela Justiça federal em Nova York. A acusação o apontava como chefe de uma organização criminosa e o acusava de tráfico sexual e de transporte de pessoas para prostituição.</p>
-    <h3>Linha do tempo</h3>
-    <ul class="timeline">
-      <li><b>Setembro de 2024</b> — Combs é preso em Nova York e indiciado. Ele se declara inocente.</li>
-      <li><b>Maio a julho de 2025</b> — Acontece o julgamento diante de um júri.</li>
-      <li><b>2 de julho de 2025</b> — O júri o absolve das acusações de associação criminosa (<i>racketeering</i>) e de tráfico sexual, e o considera culpado de duas acusações de transporte de pessoas para prostituição.</li>
-      <li><b>Outubro de 2025</b> — É sentenciado a 50 meses de prisão e a multa de US$ 500 mil.</li>
-    </ul>
-    <p class="note">A defesa anunciou que recorreria. A situação do processo pode ter mudado desde esta matéria, então confira a data de atualização e as fontes.</p>
-  </article>
-
-  <section id="fontes">
-    <article>
-      <h2 style="font-size:28px">Fontes e aviso</h2>
-      <p>Esta página é um conteúdo informativo, baseado em decisões judiciais e em reportagens da imprensa. Acusados são considerados inocentes até condenação definitiva; os resultados citados são os decididos pelos tribunais. Antes de publicar, confira cada dado nas fontes originais:</p>
-      <ul>
-        <li>Documentos e comunicados do Departamento de Justiça dos EUA e da Justiça federal de Nova York (SDNY);</li>
-        <li>Relatório do Instituto de Medicina Legal de Nova York sobre a morte de Epstein;</li>
-        <li>Cobertura de agências e jornais como Associated Press, Reuters, BBC e The New York Times.</li>
-      </ul>
-    </article>
-  </section>
-</main>
-<footer><div class="wrap">Caso Aberto · página de teste · Última revisão dos fatos: dezembro de 2026</div></footer>
-<script>
-// Se a foto não existir, mostra o espaço reservado com o nome da pessoa.
-document.querySelectorAll('.photo img').forEach(function (img) {
-  function fail() { img.parentElement.classList.remove('ph-on'); img.style.display = 'none'; }
-  img.addEventListener('error', fail);
-  if (img.complete && !img.naturalWidth) fail();
-});
-</script>
+<script src="/app.js"></script>
 </body>
 </html>
