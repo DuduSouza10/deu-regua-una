@@ -3,26 +3,26 @@
 
 /* Layout: placa de barbearia. Faixa escura com poste de barbeiro no topo, régua (marcas de milímetro) como divisor e como controle de distância; conteúdo em grade sobre papel/ardósia. */
 :root {
-  --bg: #fff0f6; --bg-2: #ffe0ee; --surface: #fffafc; --surface-2: #ffeaf3;
-  --ink: #3a0f2e; --ink-2: #5e2750; --muted: #8b5a79;
-  --line: rgba(157,23,77,.14); --line-2: rgba(157,23,77,.28);
-  --gold: #be185d; --gold-fill: #ec4899; --gold-soft: rgba(236,72,153,.16); --on-gold: #ffffff;
-  --sign-bg: #db2777; --sign-bg-2: #be185d; --sign-fg: #fff7fb; --sign-muted: #ffd9ea; --sign-line: rgba(255,255,255,.28);
+  --bg: #ebe7dd; --bg-2: #e0dbce; --surface: #f8f5ed; --surface-2: #efebe0;
+  --ink: #17140f; --ink-2: #3d382d; --muted: #6a6558;
+  --line: rgba(23,20,15,.12); --line-2: rgba(23,20,15,.24);
+  --gold: #8a6107; --gold-fill: #d9a441; --gold-soft: rgba(217,164,65,.18); --on-gold: #17140f;
+  --sign-bg: #15120d; --sign-bg-2: #1f1a12; --sign-fg: #f2ebda; --sign-muted: #b3ab97; --sign-line: rgba(242,235,218,.14);
   --ok: #2a7548; --ok-bg: rgba(42,117,72,.13); --warn: #905a05; --warn-bg: rgba(217,164,65,.2); --bad: #a93a2c; --bad-bg: rgba(169,58,44,.12); --info: #2f5b94; --info-bg: rgba(47,91,148,.12);
   --shadow: 0 1px 0 rgba(255,255,255,.5) inset, 0 14px 34px -18px rgba(23,20,15,.35);
   --shadow-lg: 0 40px 80px -30px rgba(23,20,15,.5);
-  --display: 'Fredoka','Nunito',system-ui,sans-serif;
-  --body: 'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --display: 'Big Shoulders Display','Arial Narrow','Impact',sans-serif;
+  --body: 'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
   --mono: 'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
-  --r: 16px; --r-lg: 26px; --max: 1220px;
+  --r: 14px; --r-lg: 22px; --max: 1220px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #1f0a19; --bg-2: #2a0f22; --surface: #2d1226; --surface-2: #38172f;
-    --ink: #ffe8f3; --ink-2: #f6c9df; --muted: #c394ab;
-    --line: rgba(255,182,220,.14); --line-2: rgba(255,182,220,.28);
-    --gold: #f472b6; --gold-soft: rgba(244,114,182,.18);
-    --sign-bg: #9d174d; --sign-bg-2: #831843;
+    --bg: #0e0d0a; --bg-2: #13110d; --surface: #181510; --surface-2: #201c15;
+    --ink: #f2ebda; --ink-2: #d2cab5; --muted: #988f7a;
+    --line: rgba(242,235,218,.1); --line-2: rgba(242,235,218,.22);
+    --gold: #e2b055; --gold-soft: rgba(217,164,65,.16);
+    --sign-bg: #090806; --sign-bg-2: #15120d;
     --ok: #5cc48b; --ok-bg: rgba(92,196,139,.14); --warn: #ebb64f; --warn-bg: rgba(235,182,79,.15); --bad: #f0806d; --bad-bg: rgba(240,128,109,.14); --info: #86b4f0; --info-bg: rgba(134,180,240,.14);
     --shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 18px 40px -22px rgba(0,0,0,.8);
     --shadow-lg: 0 40px 90px -30px rgba(0,0,0,.9);
@@ -30,11 +30,11 @@
   }
 }
 :root[data-theme="dark"] {
-  --bg: #1f0a19; --bg-2: #2a0f22; --surface: #2d1226; --surface-2: #38172f;
-  --ink: #ffe8f3; --ink-2: #f6c9df; --muted: #c394ab;
-  --line: rgba(255,182,220,.14); --line-2: rgba(255,182,220,.28);
-  --gold: #f472b6; --gold-soft: rgba(244,114,182,.18);
-  --sign-bg: #9d174d; --sign-bg-2: #831843;
+  --bg: #0e0d0a; --bg-2: #13110d; --surface: #181510; --surface-2: #201c15;
+  --ink: #f2ebda; --ink-2: #d2cab5; --muted: #988f7a;
+  --line: rgba(242,235,218,.1); --line-2: rgba(242,235,218,.22);
+  --gold: #e2b055; --gold-soft: rgba(217,164,65,.16);
+  --sign-bg: #090806; --sign-bg-2: #15120d;
   --ok: #5cc48b; --ok-bg: rgba(92,196,139,.14); --warn: #ebb64f; --warn-bg: rgba(235,182,79,.15); --bad: #f0806d; --bad-bg: rgba(240,128,109,.14); --info: #86b4f0; --info-bg: rgba(134,180,240,.14);
   --shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 18px 40px -22px rgba(0,0,0,.8);
   --shadow-lg: 0 40px 90px -30px rgba(0,0,0,.9);
@@ -512,53 +512,3 @@ tbody tr:last-child td { border-bottom: 0; }
 /* Retratos de barbeiros: enquadra o rosto (parte de cima da foto) */
 .barber-card img, .profile-head > img, .stack img, .opt img { object-position: 50% 20%; }
 
-
-/* =====================================================================
-   Tema rosa + ovelha
-   ===================================================================== */
-.display, .brand b, .page-head h1, .section-title h2, .section-title h3, .hero h1, .results-toolbar strong, .shop-title h3,
-.cover-info h1, .side-card h3, .barber-card h4, .profile-head h1, .stat strong, .modal-head h2, .step-head h3, .summary b,
-.compare-shop strong, .ticket-top h3, .report-card h4, .plan-card h3, .empty h3, .footer .brand-row b { text-transform: none; letter-spacing: -.01em; font-weight: 700; }
-.brand b { font-size: 24px; letter-spacing: 0; }
-.page-head h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1; }
-.hero h1 { font-size: clamp(42px, 6.6vw, 86px); line-height: .98; }
-.cover-info h1 { font-size: clamp(36px, 6vw, 72px); line-height: 1; }
-.profile-head h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1; }
-.shop-title h3 { font-size: 22px; line-height: 1.1; }
-.section-title h2 { font-size: 26px; }
-.results-toolbar strong { font-size: 24px; }
-.plan-card h3 { font-size: 30px; }
-.eyebrow { font-family: var(--body); font-weight: 800; letter-spacing: .1em; }
-
-body { background: radial-gradient(60rem 28rem at 100% -8%, rgba(244,114,182,.35), transparent 60%), radial-gradient(50rem 26rem at -10% 6%, rgba(251,207,232,.7), transparent 60%), var(--bg); background-attachment: fixed; }
-.btn { border-radius: 99px; }
-.btn.primary { background: linear-gradient(135deg, #f472b6, #db2777); color: #fff; box-shadow: 0 10px 22px -10px rgba(219,39,119,.8), 0 -2px 0 rgba(0,0,0,.08) inset; }
-.btn.primary:hover { filter: brightness(1.06); }
-.shop-card, .panel, .side-card, .ticket, .plan-card, .row, .barber-card { border-radius: 22px; }
-
-/* cartão da tela inicial */
-.sign { background: linear-gradient(135deg, #f472b6 0%, #db2777 55%, #be185d 100%); border-radius: 36px; box-shadow: 0 40px 80px -36px rgba(190,24,93,.75); }
-.sign::before { background: radial-gradient(circle at 88% 12%, rgba(255,255,255,.28), transparent 38%), radial-gradient(circle at 6% 98%, rgba(255,255,255,.18), transparent 40%), radial-gradient(circle at 60% 60%, rgba(255,214,235,.18), transparent 30%); }
-.sign .eyebrow { color: #ffe3f1; }
-.hero h1 em { color: #fff3b0; font-style: normal; }
-.hero p.lead { color: #ffe9f4; font-size: 17px; }
-.hero-search { background: #fff; color: #3a0f2e; border-radius: 99px; box-shadow: 0 22px 36px -20px rgba(120,10,60,.7); }
-.hero-search input { color: #3a0f2e; }
-.hero-search input::placeholder { color: #b0809c; }
-.hero-search .ic { color: #db2777; }
-.hero-search .btn.primary { background: linear-gradient(135deg, #f472b6, #be185d); }
-.hero-loc { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.4); color: #fff; }
-.hero-loc:hover { border-color: #fff; }
-.hero-loc .ic { color: #fff; }
-.stats-strip strong { color: #fff; font-weight: 700; }
-.stats-strip span { color: #ffe3f1; }
-.ruler.on-sign { color: rgba(255,255,255,.35); }
-.hero-ruler .labels { color: #ffe3f1; }
-
-/* ovelha */
-.hero-art { min-height: 380px; align-items: center; padding-bottom: 28px; }
-.sheep-frame { position: relative; width: min(100%, 360px); aspect-ratio: 1 / 1.08; border-radius: 999px 999px 40px 40px; overflow: hidden; border: 7px solid #fff; background: #fbcfe8; box-shadow: 0 30px 50px -22px rgba(100,10,50,.7); transform: rotate(3deg); transition: transform .4s cubic-bezier(.2,.9,.3,1.3); }
-.sheep-frame:hover { transform: rotate(-2deg) scale(1.03); }
-.sheep-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.sheep-tag { position: absolute; left: -6px; bottom: 44px; background: #fff; color: #be185d; font: 700 14px/1 var(--display); padding: 10px 16px; border-radius: 99px; box-shadow: 0 14px 24px -12px rgba(100,10,50,.6); transform: rotate(-6deg); white-space: nowrap; }
-@media (max-width: 860px) { .hero-art { min-height: 0; padding-bottom: 8px; } .sheep-frame { width: min(78%, 300px); } }

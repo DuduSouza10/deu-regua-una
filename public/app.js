@@ -360,7 +360,7 @@ async function renderDiscover() {
         <form class="hero-search" id="heroSearch" role="search">${ic('search')}<input id="searchQ" type="search" value="${esc(state.filters.q)}" placeholder="Degradê, João, barba, freestyle…" aria-label="Buscar barbearia ou barbeiro" autocomplete="off"><button class="btn primary" type="submit">Buscar</button></form>
         <button class="hero-loc" data-action="location">${ic('pin')}<span>${esc(state.loc?.name || 'Definir minha localização')}</span></button>
       </div>
-      <div class="hero-art"><div class="sheep-frame"><img src="/assets/ovelha.jpg" onerror="this.onerror=null;this.src='/assets/ovelha.svg'" alt="Ovelha fofa de lã rosa" width="480" height="480"></div><span class="sheep-tag">Lã de boa, corte na régua 🐑</span></div>
+      <div class="hero-art" aria-hidden="true"><div class="pole-wrap"><div class="pole-cap"></div><div class="pole"></div><div class="pole-cap bottom"></div></div><img class="hero-logo" src="${LOGO}" alt=""></div>
       <div class="hero-ruler" aria-hidden="true"><div class="ruler on-sign"></div><div class="labels"><span>0 km</span><span>2</span><span>5</span><span>10</span><span>20</span><span>50 km</span></div></div>
       <div class="stats-strip"><div><strong>${c.shops ?? '—'}</strong><span>barbearias ativas</span></div><div><strong>${c.barbers ?? '—'}</strong><span>profissionais</span></div><div><strong>${c.rating ? num1(c.rating) : '—'}</strong><span>nota média</span></div><div><strong>${c.reviews ?? '—'}</strong><span>avaliações reais</span></div></div>
     </div></div>
