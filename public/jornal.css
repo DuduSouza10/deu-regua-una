@@ -14,7 +14,7 @@ a{color:var(--pink)}h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0
 .hero>*{position:relative}.hero h1{font-size:clamp(38px,6vw,72px)}.hero h1 em{font-style:normal;color:#fff3b0}
 .hero p{color:#ffe9f4;font-size:18px;max-width:46ch;margin:16px 0 0}
 .eyebrow{font:800 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:#ffe3f1}
-.sheep{width:min(100%,280px);justify-self:center;border-radius:999px 999px 36px 36px;border:6px solid #fff;overflow:hidden;transform:rotate(3deg);box-shadow:0 30px 50px -22px rgba(100,10,50,.7)}.sheep img{display:block;width:100%}
+.sheep{display:block;width:min(100%,340px);justify-self:center;border-radius:999px 999px 36px 36px;border:6px solid #fff;overflow:hidden;transform:rotate(3deg);box-shadow:0 30px 50px -22px rgba(100,10,50,.7)}.sheep img{display:block;width:100%}
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin:36px 0}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:26px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}.card:hover{transform:translateY(-4px);box-shadow:0 26px 40px -26px rgba(190,24,93,.6)}
 .card .body{padding:22px}.card h2{font-size:28px;margin:8px 0}.card p{margin:0;color:var(--muted);font-size:15.5px}
