@@ -67,7 +67,7 @@ function hourSaoPaulo(value) {
 
 // Fotos reais (Pexels, licença gratuita). Fotógrafos: Marvin Sacdalan, Stacey Koenitz, Pavel Danilyuk, RDNE Stock project,
 // Marcelo Verfe, Antoni Shkraba, Ryan Klaus, Leonardo Hidalgo, Ali Aliev, DΛVΞ GΛRCIΛ e outros.
-const { ORIGINAL_EXTRA_BARBERS, SHOPS: BH_SHOPS, METRO_EXTRA_BARBERS, CATALOG } = require('./extras');
+const { ORIGINAL_EXTRA_BARBERS, SHOPS: BH_SHOPS, METRO_EXTRA_BARBERS, CATALOG, WORK_POOL } = require('./extras');
 const px = (photoId, w) => `https://images.pexels.com/photos/${photoId}/pexels-photo-${photoId}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
 const IMG = {
   'shop-1': px(13138476, 1200), 'shop-2': px(8218487, 1200), 'shop-3': px(7518728, 1200), 'shop-default': px(13138476, 1200),
@@ -191,6 +191,19 @@ class JsonStore {
       }
     }
     for (const [slug, list] of Object.entries({ ...ORIGINAL_EXTRA_BARBERS, ...METRO_EXTRA_BARBERS })) { const shop = bySlug(slug); if (shop) ensureBarbers(shop, list); }
+    // Portfólio: completa cada barbearia com 4 trabalhos (fotos diferentes dentro da mesma barbearia).
+    d.shops.filter(sh => demo.has(sh.slug)).forEach((shop, idx) => {
+      const mine = d.portfolio.filter(p => p.shopId === shop.id), used = new Set(mine.map(p => p.imageUrl));
+      const barbers = d.barbers.filter(b => b.shopId === shop.id && b.active !== false);
+      if (!barbers.length) return;
+      for (let k = 0; mine.length < 4 && k < WORK_POOL.length; k++) {
+        const [pid, title, style] = WORK_POOL[(idx * 5 + k) % WORK_POOL.length], url = px(pid, 900);
+        if ([...used].some(u => u.includes(`/photos/${pid}/`))) continue;
+        const b = barbers.find(x => (x.specialties || []).includes(style)) || barbers[0];
+        const item = { id:id(), shopId:shop.id, barberId:b.id, title, imageUrl:url, styles:[style], createdAt:t0 };
+        d.portfolio.push(item); mine.push(item); used.add(url); changed = true;
+      }
+    });
     for (const shop of d.shops) {
       if (!demo.has(shop.slug)) continue;
       const specs = new Set(d.barbers.filter(b => b.shopId === shop.id && b.active !== false).flatMap(b => b.specialties || []));
@@ -392,7 +405,7 @@ app.get('/api/meta', (_req,res)=> {
     {id:'freemium',name:'Freemium',price:0,description:'Cadastro gratuito + recursos essenciais.'},
     {id:'basic',name:'Básico',price:29.90,description:'Gestão de agenda e divulgação padronizada.'},
     {id:'professional',name:'Profissional',price:59.90,description:'Recursos avançados, relatórios e mais visibilidade.'}
-  ], commissionModel:{ status:'a_decidir', example:'5% por agendamento (modelo previsto no escopo, sem cobrança real integrada).' } });
+  ], counts:{ shops:store.data.shops.filter(x=>x.active!==false).length, barbers:store.data.barbers.filter(x=>x.active!==false).length, rating:Number(avg(store.data.reviews.map(r=>r.rating)).toFixed(1)), reviews:store.data.reviews.length }, commissionModel:{ status:'a_decidir', example:'5% por agendamento (modelo previsto no escopo, sem cobrança real integrada).' } });
 });
 
 app.post('/api/auth/register', async (req,res) => {

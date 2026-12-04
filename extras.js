@@ -81,4 +81,16 @@ const CATALOG = [
   ['Sobrancelha na navalha', 'Design de sobrancelha masculina.', 15, 15, ['Sobrancelha'], '*']
 ];
 
-module.exports = { ORIGINAL_EXTRA_BARBERS, SHOPS, METRO_EXTRA_BARBERS, CATALOG };
+// Fotos de cortes prontos (Pexels) para completar o portfólio de cada barbearia: [fotoPexels, título, estilo]
+const WORK_POOL = [
+  [12074386, 'Degradê baixo', 'Degradê'], [37339534, 'Freestyle geométrico', 'Freestyle'], [39559325, 'Americano com barba', 'Americano'],
+  [7781848, 'Social com risco', 'Social'], [7781852, 'Social e barba', 'Social'], [17086220, 'Corte moderno', 'Americano'],
+  [16637542, 'Crespo curto', 'Degradê'], [27468018, 'Cacheado texturizado', 'Social'], [35563161, 'Topete desenhado', 'Freestyle'],
+  [7956498, 'Degradê na nuca', 'Degradê'], [7956486, 'Corte curto', 'Social'], [11373111, 'Raspado com desenho', 'Freestyle'],
+  [37339533, 'Freestyle na nuca', 'Freestyle'], [37339530, 'Undercut com desenho', 'Freestyle'], [37339531, 'Undercut geométrico', 'Freestyle'],
+  [37339535, 'Undercut preto e branco', 'Freestyle'], [5337944, 'Social por trás', 'Social'], [16098668, 'Social de perfil', 'Social'],
+  [12706272, 'Corte e barba', 'Social'], [1485993, 'Perfil com barba', 'Social'], [6487911, 'Degradê texturizado', 'Degradê'],
+  [39559324, 'Fade com barba', 'Degradê']
+];
+
+module.exports = { ORIGINAL_EXTRA_BARBERS, SHOPS, METRO_EXTRA_BARBERS, CATALOG, WORK_POOL };
